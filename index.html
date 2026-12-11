@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>aura farming with AI for a jazz night</title>
+  <meta name="claude:search" content="A pixel-art, retro-arcade styled planning page for a jazz night out, with a five-stop evening route, animated dancing pixel cats, and a pros and cons board where you add your own items. It has light and dark themes, optional 8-bit sound effects, and confetti bursts. Also known as a pixel cat jazz party proposal." />
+  <style>
+    :root {
+      --px: 4px;
+      --font-pixel: "Courier New", Courier, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Dark Mode (Midnight Neon Jazz Sunset) */
+      --bg-sky-top: #120b29;
+      --bg-sky-mid: #28164d;
+      --bg-sky-bot: #4b1d52;
+      --surface: #1b1538;
+      --surface-alt: #251d4a;
+      --surface-elevated: #2f255c;
+      --text-main: #fff7e6;
+      --text-muted: #c2b5e8;
+      --border-main: #ff79c6;
+      --border-shadow: #090517;
+      --accent-gold: #ffd166;
+      --accent-pink: #ff5ca8;
+      --accent-cyan: #38f2ff;
+      --accent-purple: #b86bff;
+      --pro-accent: #2ce8a2;
+      --pro-bg: rgba(44, 232, 162, 0.11);
+      --pro-glow: rgba(44, 232, 162, 0.45);
+      --con-accent: #ff557a;
+      --con-bg: rgba(255, 85, 122, 0.11);
+      --con-glow: rgba(255, 85, 122, 0.45);
+      --scanline: rgba(255, 255, 255, 0.03);
+      --grid-line: rgba(184, 107, 255, 0.12);
+    }
+
+    html[data-theme="light"] {
+      /* Light Mode (Golden Pixel Sunset & Pastel Arcade) */
+      --bg-sky-top: #ffd6a5;
+      --bg-sky-mid: #ffadad;
+      --bg-sky-bot: #ffc6ff;
+      --surface: #fff8ee;
+      --surface-alt: #ffe9d6;
+      --surface-elevated: #ffffff;
+      --text-main: #2a183b;
+      --text-muted: #6c4d7a;
+      --border-main: #ff5c8a;
+      --border-shadow: #532e63;
+      --accent-gold: #ff9f1c;
+      --accent-pink: #ff477e;
+      --accent-cyan: #00b4d8;
+      --accent-purple: #8338ec;
+      --pro-accent: #0fa968;
+      --pro-bg: rgba(15, 169, 104, 0.12);
+      --pro-glow: rgba(15, 169, 104, 0.35);
+      --con-accent: #e63946;
+      --con-bg: rgba(230, 57, 70, 0.11);
+      --con-glow: rgba(230, 57, 70, 0.35);
+      --scanline: rgba(83, 46, 99, 0.025);
+      --grid-line: rgba(255, 92, 138, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-pixel);
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-mid) 52%, var(--bg-sky-bot) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    /* Pixel grid & subtle retro CRT texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+        repeating-linear-gradient(0deg, var(--scanline) 0 2px, transparent 2px 4px);
+      background-size: 24px 24px, 24px 24px, 100% 4px;
+    }
+
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .app {
+      position: relative;
+      z-index: 5;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Stepped Pixel Art Box */
+    .pixel-box {
+      background: var(--surface);
+      border: 4px solid var(--border-shadow);
+      box-shadow:
+        0 0 0 4px var(--border-main),
+        8px 8px 0 0 var(--border-shadow);
+      position: relative;
+      transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.15s ease;
+    }
+
+    .pixel-btn {
+      font-family: var(--font-pixel);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 3px solid var(--border-shadow);
+      background: var(--surface-elevated);
+      color: var(--text-main);
+      padding: 10px 14px;
+      box-shadow:
+        inset -3px -3px 0 0 rgba(0, 0, 0, 0.25),
+        inset 3px 3px 0 0 rgba(255, 255, 255, 0.22),
+        4px 4px 0 0 var(--border-shadow);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.2s ease;
+    }
+
+    .pixel-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow:
+        inset -3px -3px 0 0 rgba(0, 0, 0, 0.25),
+        inset 3px 3px 0 0 rgba(255, 255, 255, 0.32),
+        5px 5px 0 0 var(--border-shadow);
+    }
+
+    .pixel-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow:
+        inset 2px 2px 0 0 rgba(0, 0, 0, 0.3),
+        1px 1px 0 0 var(--border-shadow);
+    }
+
+    /* Top Control Bar & Rainbow Marquee Header */
+    .hero-card {
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .rainbow-bar {
+      height: 8px;
+      margin: -20px -20px 18px -20px;
+      background: repeating-linear-gradient(
+        90deg,
+        #ff477e 0 16px,
+        #ff9f1c 16px 32px,
+        #ffd166 32px 48px,
+        #2ce8a2 48px 64px,
+        #38f2ff 64px 80px,
+        #b86bff 80px 96px
+      );
+      background-size: 96px 8px;
+      animation: march 1.4s linear infinite;
+      border-bottom: 4px solid var(--border-shadow);
+    }
+
+    @keyframes march {
+      from { background-position: 0 0; }
+      to { background-position: 96px 0; }
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pixel-tag {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border: 2px solid var(--border-shadow);
+      background: var(--accent-gold);
+      color: #1c102b;
+      box-shadow: 2px 2px 0 var(--border-shadow);
+    }
+
+    .pixel-tag.aura {
+      background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple), var(--accent-cyan));
+      background-size: 200% 100%;
+      color: #ffffff;
+      text-shadow: 1px 1px 0 #110824;
+      animation: auraShift 3s steps(8) infinite;
+    }
+
+    @keyframes auraShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    h1.main-title {
+      margin: 0;
+      font-size: clamp(22px, 3.6vw, 36px);
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: lowercase;
+      text-shadow:
+        3px 3px 0 var(--border-shadow),
+        0 0 18px rgba(255, 92, 168, 0.35);
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-pink), var(--accent-cyan), var(--accent-gold));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: titleShimmer 4s linear infinite;
+    }
+
+    @keyframes titleShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .theme-btn {
+      background: var(--accent-gold);
+      color: #1d102b;
+    }
+
+    .sound-btn[data-on="true"] {
+      background: var(--accent-cyan);
+      color: #0b1829;
+    }
+
+    .party-btn {
+      background: var(--accent-pink);
+      color: #ffffff;
+    }
+
+    /* Dancing Cat Dance Floor */
+    .stage-wrap {
+      margin-top: 18px;
+      border: 4px solid var(--border-shadow);
+      background: var(--surface-alt);
+      box-shadow: inset 0 0 0 3px var(--accent-purple);
+      padding: 10px 10px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .aura-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .aura-bar-shell {
+      width: 96px;
+      height: 12px;
+      border: 2px solid var(--border-shadow);
+      background: #0d071d;
+      padding: 1px;
+    }
+
+    .aura-bar-fill {
+      height: 100%;
+      width: 55%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--pro-accent) 0 8px,
+        var(--accent-cyan) 8px 16px,
+        var(--accent-gold) 16px 24px,
+        var(--accent-pink) 24px 32px
+      );
+      transition: width 0.35s steps(8);
+    }
+
+    #cat-stage-canvas {
+      display: block;
+      width: 100%;
+      height: 136px;
+      cursor: pointer;
+    }
+
+    .disco-floor {
+      height: 14px;
+      margin: 0 -10px;
+      background: repeating-linear-gradient(
+        90deg,
+        #ff477e 0 24px,
+        #ffd166 24px 48px,
+        #38f2ff 48px 72px,
+        #b86bff 72px 96px,
+        #2ce8a2 96px 120px
+      );
+      background-size: 120px 14px;
+      border-top: 3px solid var(--border-shadow);
+      animation: floorPulse 0.8s steps(2) infinite;
+    }
+
+    @keyframes floorPulse {
+      0% { filter: brightness(1); background-position: 0 0; }
+      50% { filter: brightness(1.22); background-position: 24px 0; }
+      100% { filter: brightness(1); background-position: 48px 0; }
+    }
+
+    /* Section 1: The Proposal */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .proposal-card {
+      padding: 20px;
+    }
+
+    .panorama-frame {
+      border: 4px solid var(--border-shadow);
+      box-shadow: 4px 4px 0 var(--border-shadow);
+      overflow: hidden;
+      margin-bottom: 20px;
+      background: #1b0e36;
+      position: relative;
+    }
+
+    #panorama-canvas {
+      display: block;
+      width: 100%;
+      height: 170px;
+    }
+
+    .panorama-caption {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      background: rgba(15, 8, 32, 0.8);
+      color: #ffd166;
+      border: 2px solid #ffd166;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .plan-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .plan-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plan-step {
+      background: var(--surface-alt);
+      border: 3px solid var(--border-shadow);
+      box-shadow: 4px 4px 0 var(--border-shadow);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.14s steps(3), box-shadow 0.14s steps(3), border-color 0.2s ease;
+    }
+
+    .plan-step:hover {
+      transform: translateY(-4px);
+      box-shadow: 4px 8px 0 var(--border-shadow), 0 0 18px var(--step-glow, rgba(255, 209, 102, 0.45));
+    }
+
+    .plan-step.active-vibe {
+      animation: stepBounce 0.45s steps(4);
+    }
+
+    @keyframes stepBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.06) translateY(-6px); }
+      70% { transform: scale(0.97); }
+      100% { transform: scale(1); }
+    }
+
+    .step-num {
+      position: absolute;
+      top: -10px;
+      left: 10px;
+      background: var(--step-color, var(--accent-gold));
+      color: #160c28;
+      border: 2px solid var(--border-shadow);
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--border-shadow);
+    }
+
+    .step-badge-opt {
+      position: absolute;
+      top: -10px;
+      right: 8px;
+      background: var(--accent-cyan);
+      color: #0e1726;
+      border: 2px solid var(--border-shadow);
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--border-shadow);
+    }
+
+    .step-icon-box {
+      width: 72px;
+      height: 72px;
+      margin-top: 6px;
+      background: var(--surface-elevated);
+      border: 3px solid var(--border-shadow);
+      box-shadow: inset 0 0 0 2px var(--step-color, var(--accent-gold));
+      display: grid;
+      place-items: center;
+    }
+
+    .step-icon-canvas {
+      width: 56px;
+      height: 56px;
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    .step-sub {
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
+
+    /* Section 2 & 3: Pros & Cons */
+    .columns-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .columns-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .board-card {
+      padding: 20px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .board-card.pros {
+      box-shadow:
+        0 0 0 4px var(--pro-accent),
+        8px 8px 0 0 var(--border-shadow);
+    }
+
+    .board-card.cons {
+      box-shadow:
+        0 0 0 4px var(--con-accent),
+        8px 8px 0 0 var(--border-shadow);
+    }
+
+    .board-card.flash-pro {
+      animation: proFlash 0.65s steps(4);
+    }
+
+    .board-card.flash-con {
+      animation: conFlash 0.65s steps(4);
+    }
+
+    @keyframes proFlash {
+      0%, 100% { filter: brightness(1); transform: translate(0, 0); }
+      25% { filter: brightness(1.22); transform: translate(-3px, -3px); }
+      60% { filter: brightness(1.12); transform: translate(2px, -2px); }
+    }
+
+    @keyframes conFlash {
+      0%, 100% { filter: brightness(1); transform: translate(0, 0); }
+      20% { transform: translate(-5px, 2px); filter: brightness(1.2); }
+      40% { transform: translate(5px, -2px); }
+      65% { transform: translate(-3px, 1px); }
+    }
+
+    .count-pill {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border: 2px solid var(--border-shadow);
+      box-shadow: 2px 2px 0 var(--border-shadow);
+    }
+
+    .pros .count-pill {
+      background: var(--pro-accent);
+      color: #091d14;
+    }
+
+    .cons .count-pill {
+      background: var(--con-accent);
+      color: #ffffff;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pixel-input {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 12px;
+      color: var(--text-main);
+      background: var(--surface-elevated);
+      border: 3px solid var(--border-shadow);
+      box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.22);
+      outline: none;
+    }
+
+    .pros .pixel-input:focus {
+      box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.22), 0 0 0 3px var(--pro-accent);
+    }
+
+    .cons .pixel-input:focus {
+      box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.22), 0 0 0 3px var(--con-accent);
+    }
+
+    .add-pro-btn {
+      background: var(--pro-accent);
+      color: #082016;
+    }
+
+    .add-con-btn {
+      background: var(--con-accent);
+      color: #ffffff;
+    }
+
+    .items-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .empty-state {
+      flex: 1;
+      min-height: 170px;
+      border: 3px dashed var(--text-muted);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .empty-state canvas {
+      width: 48px;
+      height: 48px;
+      opacity: 0.85;
+    }
+
+    .entry-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 3px solid var(--border-shadow);
+      box-shadow: 4px 4px 0 var(--border-shadow);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+      word-break: break-word;
+      position: relative;
+      animation: pixelPopIn 0.45s steps(6) forwards;
+    }
+
+    .pros .entry-item {
+      background: var(--pro-bg);
+      border-left: 8px solid var(--pro-accent);
+    }
+
+    .cons .entry-item {
+      background: var(--con-bg);
+      border-left: 8px solid var(--con-accent);
+    }
+
+    @keyframes pixelPopIn {
+      0% { opacity: 0; transform: translateY(-16px) scale(0.8); }
+      45% { opacity: 1; transform: translateY(4px) scale(1.05); }
+      75% { transform: translateY(-2px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .entry-item.removing {
+      animation: pixelPopOut 0.28s steps(4) forwards;
+    }
+
+    @keyframes pixelPopOut {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: translateX(22px) scale(0.82); }
+    }
+
+    .entry-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .entry-badge {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      border: 2px solid var(--border-shadow);
+      box-shadow: 2px 2px 0 var(--border-shadow);
+    }
+
+    .pros .entry-badge {
+      background: var(--pro-accent);
+      color: #072015;
+    }
+
+    .cons .entry-badge {
+      background: var(--con-accent);
+      color: #ffffff;
+    }
+
+    .delete-btn {
+      flex-shrink: 0;
+      font-family: var(--font-pixel);
+      font-weight: 900;
+      font-size: 13px;
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--border-shadow);
+      background: var(--surface-elevated);
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border-shadow);
+      display: grid;
+      place-items: center;
+    }
+
+    .delete-btn:hover {
+      background: var(--con-accent);
+      color: #fff;
+    }
+
+    .board-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    .mini-clear {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      font-weight: 900;
+      background: transparent;
+      border: 2px solid var(--text-muted);
+      color: var(--text-muted);
+      padding: 3px 8px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .mini-clear:hover {
+      border-color: var(--con-accent);
+      color: var(--con-accent);
+    }
+
+    /* Celebration Pop-Up Banner when adding Pro/Con */
+    #celebration-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(140px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--surface-elevated);
+      border: 4px solid var(--border-shadow);
+      box-shadow: 0 0 0 4px var(--accent-gold), 8px 8px 0 var(--border-shadow);
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.6px;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.28s steps(5), opacity 0.2s linear;
+    }
+
+    #celebration-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    #toast-cat {
+      width: 44px;
+      height: 44px;
+    }
+
+    /* Mini Header Cats */
+    .header-cat {
+      width: 36px;
+      height: 36px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <main class="app">
+    <!-- HERO / HEADER + DANCING CATS STAGE -->
+    <section class="pixel-box hero-card">
+      <div class="rainbow-bar"></div>
+      <div class="top-bar">
+        <div class="title-wrap">
+          <div class="badge-row">
+            <span class="pixel-tag aura">★ PIXEL EDITION ★</span>
+            <span class="pixel-tag">+9999 AURA</span>
+          </div>
+          <h1 class="main-title">aura farming with AI for a jazz night</h1>
+        </div>
+
+        <div class="controls">
+          <button id="party-btn" class="pixel-btn party-btn" type="button" title="Trigger Cat Party Burst">
+            <span>★ CAT PARTY</span>
+          </button>
+          <button id="sound-btn" class="pixel-btn sound-btn" type="button" data-on="false" title="Toggle 8-bit Jazz SFX">
+            <span id="sound-label">♪ SFX: OFF</span>
+          </button>
+          <button id="theme-btn" class="pixel-btn theme-btn" type="button" title="Switch Light / Dark Mode">
+            <span id="theme-label">☀ LIGHT MODE</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage-label">
+          <span>♫ JAZZ CAT DANCE FLOOR (CLICK ANY CAT!)</span>
+          <span class="aura-meter">
+            <span>AURA</span>
+            <span class="aura-bar-shell"><span id="aura-fill" class="aura-bar-fill"></span></span>
+          </span>
+        </div>
+        <canvas id="cat-stage-canvas"></canvas>
+        <div class="disco-floor"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: THE PROPOSAL -->
+    <section class="pixel-box proposal-card">
+      <div class="section-header">
+        <h2 class="section-title">
+          <canvas class="header-cat" data-cat-palette="gold" data-cat-mode="sax"></canvas>
+          <span>THE PROPOSAL</span>
+        </h2>
+        <span class="pixel-tag">5-STOP EVENING ROUTE</span>
+      </div>
+
+      <div class="panorama-frame">
+        <canvas id="panorama-canvas"></canvas>
+        <div class="panorama-caption">CALM CITY SUNSET • JAZZ SKYLINE</div>
+      </div>
+
+      <div class="plan-grid">
+        <article class="plan-step" style="--step-color:#ff9f1c; --step-glow:rgba(255,159,28,0.45);" data-step="0">
+          <span class="step-num">01</span>
+          <div class="step-icon-box">
+            <canvas class="step-icon-canvas" data-icon="cocoa"></canvas>
+          </div>
+          <div class="step-title">Hot Chocolate</div>
+          <div class="step-sub">Warm cocoa + pixel marshmallows to start cozy.</div>
+        </article>
+
+        <article class="plan-step" style="--step-color:#ff5ca8; --step-glow:rgba(255,92,168,0.45);" data-step="1">
+          <span class="step-num">02</span>
+          <div class="step-icon-box">
+            <canvas class="step-icon-canvas" data-icon="sunset"></canvas>
+          </div>
+          <div class="step-title">Sunset at a Calm City View</div>
+          <div class="step-sub">Golden skyline glow &amp; peaceful evening breeze.</div>
+        </article>
+
+        <article class="plan-step" style="--step-color:#ffd166; --step-glow:rgba(255,209,102,0.5);" data-step="2">
+          <span class="step-num">03</span>
+          <div class="step-icon-box">
+            <canvas class="step-icon-canvas" data-icon="jazz"></canvas>
+          </div>
+          <div class="step-title">Jazz Party</div>
+          <div class="step-sub">Smooth brass, groovy beats &amp; dancing cats.</div>
+        </article>
+
+        <article class="plan-step" style="--step-color:#38f2ff; --step-glow:rgba(56,242,255,0.45);" data-step="3">
+          <span class="step-num">04</span>
+          <span class="step-badge-opt">OPTIONAL</span>
+          <div class="step-icon-box">
+            <canvas class="step-icon-canvas" data-icon="dinner"></canvas>
+          </div>
+          <div class="step-title">Optional Dinner</div>
+          <div class="step-sub">Good food if hungry, zero pressure if not.</div>
+        </article>
+
+        <article class="plan-step" style="--step-color:#b86bff; --step-glow:rgba(184,107,255,0.45);" data-step="4">
+          <span class="step-num">05</span>
+          <div class="step-icon-box">
+            <canvas class="step-icon-canvas" data-icon="home"></canvas>
+          </div>
+          <div class="step-title">Home</div>
+          <div class="step-sub">Safe, relaxed return to recharge the aura.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTIONS 2 & 3: PROS & CONS (START COMPLETELY EMPTY) -->
+    <section class="columns-grid">
+      <!-- PROS -->
+      <div id="pros-card" class="pixel-box board-card pros">
+        <div class="section-header" style="margin-bottom:0;">
+          <h2 class="section-title">
+            <canvas class="header-cat" data-cat-palette="mint" data-cat-mode="dance"></canvas>
+            <span>PROS</span>
+          </h2>
+          <span id="pros-count" class="count-pill">0 ITEMS</span>
+        </div>
+
+        <form id="pros-form" class="input-row" autocomplete="off">
+          <input
+            id="pros-input"
+            class="pixel-input"
+            type="text"
+            maxlength="140"
+            placeholder="Type a pro and press Enter..."
+            aria-label="Add a pro"
+          />
+          <button class="pixel-btn add-pro-btn" type="submit">+ ADD</button>
+        </form>
+
+        <ul id="pros-list" class="items-list"></ul>
+
+        <div class="board-footer">
+          <span>Press Enter to launch pixel hype!</span>
+          <button id="clear-pros" class="mini-clear" type="button" hidden>Clear Pros</button>
+        </div>
+      </div>
+
+      <!-- CONS -->
+      <div id="cons-card" class="pixel-box board-card cons">
+        <div class="section-header" style="margin-bottom:0;">
+          <h2 class="section-title">
+            <canvas class="header-cat" data-cat-palette="berry" data-cat-mode="cool"></canvas>
+            <span>CONS</span>
+          </h2>
+          <span id="cons-count" class="count-pill">0 ITEMS</span>
+        </div>
+
+        <form id="cons-form" class="input-row" autocomplete="off">
+          <input
+            id="cons-input"
+            class="pixel-input"
+            type="text"
+            maxlength="140"
+            placeholder="Type a con and press Enter..."
+            aria-label="Add a con"
+          />
+          <button class="pixel-btn add-con-btn" type="submit">- ADD</button>
+        </form>
+
+        <ul id="cons-list" class="items-list"></ul>
+
+        <div class="board-footer">
+          <span>Press Enter for dramatic cat reaction!</span>
+          <button id="clear-cons" class="mini-clear" type="button" hidden>Clear Cons</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="celebration-toast" role="status" aria-live="polite">
+    <canvas id="toast-cat"></canvas>
+    <span id="toast-text"></span>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+         1. THEME & STORAGE
+         ========================================================= */
+      const STORAGE_KEYS = {
+        theme: "jazz_aura_theme_v1",
+        pros: "jazz_aura_pros_v1",
+        cons: "jazz_aura_cons_v1"
+      };
+
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById("theme-btn");
+      const themeLabel = document.getElementById("theme-label");
+
+      function applyTheme(theme) {
+        htmlEl.setAttribute("data-theme", theme);
+        themeLabel.textContent = theme === "dark" ? "☀ LIGHT MODE" : "☾ DARK MODE";
+        try { localStorage.setItem(STORAGE_KEYS.theme, theme); } catch (_) {}
+      }
+
+      const savedTheme = (() => {
+        try { return localStorage.getItem(STORAGE_KEYS.theme); } catch (_) { return null; }
+      })();
+      applyTheme(savedTheme === "light" ? "light" : "dark");
+
+      function loadList(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed.filter(x => typeof x === "string" && x.trim()) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveList(key, items) {
+        try { localStorage.setItem(key, JSON.stringify(items)); } catch (_) {}
+      }
+
+      let pros = loadList(STORAGE_KEYS.pros);
+      let cons = loadList(STORAGE_KEYS.cons);
+
+      /* =========================================================
+         2. OPTIONAL 8-BIT WEB AUDIO SYNTH (MUTED BY DEFAULT)
+         ========================================================= */
+      const soundBtn = document.getElementById("sound-btn");
+      const soundLabel = document.getElementById("sound-label");
+      let soundOn = false;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration, delay = 0, type = "square", gainVal = 0.06) {
+        if (!soundOn) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playProFanfare() {
+        // Upbeat major 9th jazz arpeggio
+        [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) => {
+          playTone(f, 0.14, i * 0.055, "square", 0.05);
+        });
+      }
+
+      function playConRiff() {
+        // Funky chromatic jazz bass drop
+        [392.0, 369.99, 349.23, 293.66].forEach((f, i) => {
+          playTone(f, 0.15, i * 0.065, "triangle", 0.08);
+        });
+      }
+
+      function playCatMeow(pitch = 1) {
+        if (!soundOn) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(480 * pitch, now);
+        osc.frequency.linearRampToValueAtTime(760 * pitch, now + 0.07);
+        osc.frequency.linearRampToValueAtTime(520 * pitch, now + 0.18);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      }
+
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundBtn.setAttribute("data-on", String(soundOn));
+        soundLabel.textContent = soundOn ? "♪ SFX: ON" : "♪ SFX: OFF";
+        if (soundOn) {
+          ensureAudio();
+          playProFanfare();
+        }
+      });
+
+      /* =========================================================
+         3. PIXEL CAT SPRITE ENGINE (14x14 MATRICES)
+         ========================================================= */
+      // Legend:
+      // . = transparent
+      // K = outline (#160e26)
+      // B = body main
+      // S = body highlight / stripe / belly
+      // P = pink inner ear / nose
+      // E = eye
+      // G = sunglasses lens
+      // Y = gold sax / sparkle
+      const CAT_FRAMES = {
+        danceA: [
+          "..KK......KK..",
+          ".KBPK....KPBK.",
+          ".KBBKKKKKKBBK.",
+          ".KBBBBBBBBBBK.",
+          ".KBKEBBBBKEBK.",
+          ".KBBBBPPBBBBK.",
+          "..KBBSSSSBBK..",
+          ".K.KBBBBBBK...",
+          "K.KBBBBBBBBK..",
+          "..KBBSSSSBBK.K",
+          "..KBBBBBBBBKK.",
+          "...KBB..BBK...",
+          "..KBBK..KBBK..",
+          "..KKK....KKK.."
+        ],
+        danceB: [
+          "..KK......KK..",
+          ".KBPK....KPBK.",
+          ".KBBKKKKKKBBK.",
+          ".KBBBBBBBBBBK.",
+          ".KBKEBBBBKEBK.",
+          ".KBBBBPPBBBBK.",
+          "..KBBSSSSBBK..",
+          "...KBBBBBBK.K.",
+          "..KBBBBBBBBK.K",
+          "K.KBBSSSSBBK..",
+          ".KKBBBBBBBBK..",
+          "...KBB..BBK...",
+          "..KBBK..KBBK..",
+          "..KKK....KKK.."
+        ],
+        jump: [
+          "..KK......KK..",
+          ".KBPK....KPBK.",
+          ".KBBKKKKKKBBK.",
+          ".KBBBBBBBBBBK.",
+          ".KBKEBBBBKEBK.",
+          ".KBBBBPPBBBBK.",
+          "K.KBBSSSSBBK.K",
+          "KK.KBBBBBBK.KK",
+          "...KBBBBBBK...",
+          "..KBBSSSSBBK..",
+          "..KBBBBBBBBK..",
+          "..KBBK..KBBK..",
+          ".KBBK....KBBK.",
+          ".KKK......KKK."
+        ],
+        cool: [
+          "..KK......KK..",
+          ".KBPK....KPBK.",
+          ".KBBKKKKKKBBK.",
+          ".KBBBBBBBBBBK.",
+          ".KGGGGKKGGGGK.",
+          ".KBBBBPPBBBBK.",
+          "..KBBSSSSBBK..",
+          "..KBBBBBBBBK..",
+          ".K.KBBBBBBK.K.",
+          "K..KBBSSBBK..K",
+          "...KBBBBBBK...",
+          "..KBBK..KBBK..",
+          "..KKK....KKK..",
+          ".............."
+        ],
+        sax: [
+          "..KK......KK..",
+          ".KBPK....KPBK.",
+          ".KBBKKKKKKBBK.",
+          ".KBBBBBBBBBBK.",
+          ".KGGGGKKGGGGK.",
+          ".KBBBBPPBBBBK.",
+          "..KBBSSSSBBK..",
+          "..KBBBBBBBBKY.",
+          "..KBBSSSSBBKYY",
+          "..KBBBBBBBBKYY",
+          "...KBB..BBK.YY",
+          "..KBBK..KBBK..",
+          "..KKK....KKK..",
+          ".............."
+        ]
+      };
+
+      const CAT_PALETTES = {
+        tangerine: { K: "#190f28", B: "#ff8c42", S: "#ffe29a", P: "#ff85b3", E: "#1a1026", G: "#19e6ff", Y: "#ffd166" },
+        tuxedo:    { K: "#0b0817", B: "#2b2b45", S: "#ffffff", P: "#ff85b3", E: "#57ff9a", G: "#ff5ca8", Y: "#ffd166" },
+        bubblegum: { K: "#230f2e", B: "#ff66b3", S: "#ffe0f0", P: "#ffbadb", E: "#1a1026", G: "#38f2ff", Y: "#ffd166" },
+        mint:      { K: "#0c1f24", B: "#2ce8a2", S: "#d4fff0", P: "#ff85b3", E: "#0c1f24", G: "#ffd166", Y: "#ff5ca8" },
+        lavender:  { K: "#1a0e30", B: "#b86bff", S: "#f0d9ff", P: "#ff99cc", E: "#1a0e30", G: "#38f2ff", Y: "#ffd166" },
+        gold:      { K: "#241706", B: "#ffd166", S: "#fff5cc", P: "#ff7aa8", E: "#241706", G: "#141026", Y: "#ff9f1c" },
+        cyan:      { K: "#091b2b", B: "#38f2ff", S: "#e0fcff", P: "#ff7aa8", E: "#091b2b", G: "#ff477e", Y: "#ffd166" },
+        berry:     { K: "#240919", B: "#ff477e", S: "#ffd4e2", P: "#ffb3c9", E: "#240919", G: "#ffd166", Y: "#38f2ff" },
+        calico:    { K: "#1e1226", B: "#fff3e0", S: "#ff7b54", P: "#ff85b3", E: "#1e1226", G: "#8338ec", Y: "#ffd166" },
+        nebula:    { K: "#100826", B: "#5e60ce", S: "#64dfdf", P: "#ff70a6", E: "#ffffff", G: "#ffd166", Y: "#ff5ca8" }
+      };
+
+      function drawPixelSprite(ctx, grid, palette, x, y, scale, flipX = false) {
+        const rows = grid.length;
+        const cols = grid[0].length;
+        for (let r = 0; r < rows; r++) {
+          const line = grid[r];
+          for (let c = 0; c < cols; c++) {
+            const ch = line[c];
+            if (ch === ".") continue;
+            const color = palette[ch];
+            if (!color) continue;
+            ctx.fillStyle = color;
+            const drawCol = flipX ? (cols - 1 - c) : c;
+            ctx.fillRect(Math.round(x + drawCol * scale), Math.round(y + r * scale), scale, scale);
+          }
+        }
+      }
+
+      /* =========================================================
+         4. FULL-SCREEN PIXEL FIREWORKS / CONFETTI / AURA PARTICLES
+         ========================================================= */
+      const fxCanvas = document.getElementById("fx-canvas");
+      const fxCtx = fxCanvas.getContext("2d");
+      const particles = [];
+      const RAINBOW = ["#ff477e", "#ff9f1c", "#ffd166", "#2ce8a2", "#38f2ff", "#b86bff", "#ffffff"];
+
+      function resizeOverlayCanvases() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        fxCanvas.width = w;
+        fxCanvas.height = h;
+      }
+      window.addEventListener("resize", resizeOverlayCanvases);
+      resizeOverlayCanvases();
+
+      function spawnBurst(x, y, colors, count = 42, speed = 7, shape = "square") {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const spd = (0.35 + Math.random() * 0.95) * speed;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd - 2.2,
+            size: [4, 6, 8][Math.floor(Math.random() * 3)],
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 40 + Math.floor(Math.random() * 35),
+            maxLife: 75,
+            gravity: 0.16,
+            shape
+          });
+        }
+      }
+
+      function spawnNoteParticle(x, y, color) {
+        particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 1.6,
+          vy: -1.4 - Math.random() * 1.4,
+          size: 16,
+          color,
+          life: 52,
+          maxLife: 52,
+          gravity: -0.01,
+          shape: "note",
+          glyph: ["♪", "♫", "★", "✦"][Math.floor(Math.random() * 4)]
+        });
+      }
+
+      function spawnCelebrationFireworks(mode = "party") {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const palette = mode === "pro"
+          ? ["#2ce8a2", "#38f2ff", "#ffd166", "#ffffff", "#b86bff"]
+          : mode === "con"
+            ? ["#ff477e", "#ff9f1c", "#b86bff", "#ffd166", "#ffffff"]
+            : RAINBOW;
+
+        const bursts = mode === "party" ? 5 : 4;
+        for (let b = 0; b < bursts; b++) {
+          setTimeout(() => {
+            const bx = w * (0.18 + Math.random() * 0.64);
+            const by = h * (0.2 + Math.random() * 0.45);
+            spawnBurst(bx, by, palette, 40, 7.5);
+            for (let n = 0; n < 5; n++) {
+              spawnNoteParticle(bx + (Math.random() - 0.5) * 40, by, palette[n % palette.length]);
+            }
+          }, b * 110);
+        }
+      }
+
+      function tickParticles() {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.life -= 1;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          const alpha = Math.min(1, p.life / 18);
+          fxCtx.globalAlpha = alpha;
+          fxCtx.fillStyle = p.color;
+          if (p.shape === "note") {
+            fxCtx.font = `bold ${p.size}px monospace`;
+            fxCtx.fillText(p.glyph, Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2);
+          } else {
+            // Snap to 4px pixel grid for crisp pixel feel
+            const px = Math.round(p.x / 4) * 4;
+            const py = Math.round(p.y / 4) * 4;
+            fxCtx.fillRect(px, py, p.size, p.size);
+          }
+        }
+        fxCtx.globalAlpha = 1;
+      }
+
+      /* =========================================================
+         5. BACKGROUND PIXEL SKY CANVAS (STARS + FLOATING PIXEL CLOUDS)
+         ========================================================= */
+      const bgCanvas = document.getElementById("bg-canvas");
+      const bgCtx = bgCanvas.getContext("2d");
+      const bgStars = Array.from({ length: 54 }, () => ({
+        x: Math.random(),
+        y: Math.random() * 0.72,
+        size: Math.random() > 0.75 ? 4 : 2,
+        phase: Math.random() * Math.PI * 2,
+        color: RAINBOW[Math.floor(Math.random() * RAINBOW.length)]
+      }));
+
+      const bgClouds = Array.from({ length: 6 }, (_, i) => ({
+        x: Math.random(),
+        y: 0.08 + i * 0.09,
+        speed: 0.00012 + Math.random() * 0.00018,
+        w: 14 + Math.floor(Math.random() * 10)
+      }));
+
+      function resizeBg() {
+        bgCanvas.width = Math.max(160, Math.floor(window.innerWidth / 4));
+        bgCanvas.height = Math.max(90, Math.floor(window.innerHeight / 4));
+      }
+      window.addEventListener("resize", resizeBg);
+      resizeBg();
+
+      function renderBackground(t) {
+        const w = bgCanvas.width;
+        const h = bgCanvas.height;
+        const isDark = htmlEl.getAttribute("data-theme") === "dark";
+        bgCtx.clearRect(0, 0, w, h);
+
+        // Twinkling pixel stars
+        bgStars.forEach((s) => {
+          const pulse = Math.sin(t * 0.003 + s.phase);
+          if (pulse > -0.2) {
+            bgCtx.fillStyle = isDark ? (pulse > 0.6 ? s.color : "#fff4d6") : "rgba(255,255,255,0.8)";
+            const sx = Math.floor(s.x * w);
+            const sy = Math.floor(s.y * h);
+            bgCtx.fillRect(sx, sy, 1, 1);
+            if (s.size === 4 && pulse > 0.45) {
+              bgCtx.fillRect(sx - 1, sy, 1, 1);
+              bgCtx.fillRect(sx + 1, sy, 1, 1);
+              bgCtx.fillRect(sx, sy - 1, 1, 1);
+              bgCtx.fillRect(sx, sy + 1, 1, 1);
+            }
+          }
+        });
+
+        // Drifting pixel clouds
+        bgCtx.fillStyle = isDark ? "rgba(184, 107, 255, 0.14)" : "rgba(255, 255, 255, 0.48)";
+        bgClouds.forEach((c) => {
+          c.x = (c.x + c.speed) % 1.25;
+          const cx = Math.floor((c.x - 0.15) * w);
+          const cy = Math.floor(c.y * h);
+          bgCtx.fillRect(cx, cy, c.w, 3);
+          bgCtx.fillRect(cx + 3, cy - 2, c.w - 6, 2);
+          bgCtx.fillRect(cx + 5, cy - 3, c.w - 10, 1);
+        });
+      }
+
+      /* =========================================================
+         6. JAZZ CAT DANCE FLOOR (10 COLORFUL DANCING CATS!)
+         ========================================================= */
+      const stageCanvas = document.getElementById("cat-stage-canvas");
+      const stageCtx = stageCanvas.getContext("2d");
+
+      const paletteNames = Object.keys(CAT_PALETTES);
+      const catTroupe = paletteNames.map((name, idx) => ({
+        paletteName: name,
+        palette: CAT_PALETTES[name],
+        mode: idx % 4 === 2 ? "sax" : idx % 3 === 1 ? "cool" : "dance",
+        phase: idx * 0.65,
+        jumpTimer: 0,
+        flip: idx % 2 === 1,
+        xFrac: (idx + 0.5) / paletteNames.length
+      }));
+
+      let hypeBoost = 0; // Boosts dance tempo when typing or celebrating!
+
+      function resizeStage() {
+        const rect = stageCanvas.getBoundingClientRect();
+        stageCanvas.width = Math.max(320, Math.floor(rect.width));
+        stageCanvas.height = 136;
+      }
+      window.addEventListener("resize", resizeStage);
+      resizeStage();
+
+      stageCanvas.addEventListener("click", (ev) => {
+        const rect = stageCanvas.getBoundingClientRect();
+        const clickX = ev.clientX - rect.left;
+        let closest = catTroupe[0];
+        let minDist = Infinity;
+        catTroupe.forEach((cat) => {
+          const cx = cat.xFrac * rect.width;
+          const d = Math.abs(cx - clickX);
+          if (d < minDist) {
+            minDist = d;
+            closest = cat;
+          }
+        });
+        closest.jumpTimer = 28;
+        hypeBoost = Math.min(1, hypeBoost + 0.35);
+        playCatMeow(0.85 + Math.random() * 0.45);
+        spawnBurst(ev.clientX, ev.clientY, [closest.palette.B, closest.palette.S, "#ffd166", "#ffffff"], 26, 6);
+        spawnNoteParticle(ev.clientX, ev.clientY - 12, closest.palette.B);
+      });
+
+      function renderCatStage(t) {
+        const w = stageCanvas.width;
+        const h = stageCanvas.height;
+        const isDark = htmlEl.getAttribute("data-theme") === "dark";
+        stageCtx.clearRect(0, 0, w, h);
+
+        // Animated pixel spotlight beams
+        const beamColors = isDark
+          ? ["rgba(255,92,168,0.16)", "rgba(56,242,255,0.15)", "rgba(255,209,102,0.14)"]
+          : ["rgba(255,71,126,0.16)", "rgba(131,56,236,0.14)", "rgba(255,159,28,0.18)"];
+        for (let b = 0; b < 3; b++) {
+          const bx = w * (0.2 + b * 0.3) + Math.sin(t * 0.002 + b * 2) * (w * 0.08);
+          stageCtx.fillStyle = beamColors[b];
+          stageCtx.beginPath();
+          stageCtx.moveTo(bx - 12, 0);
+          stageCtx.lineTo(bx + 12, 0);
+          stageCtx.lineTo(bx + 64, h);
+          stageCtx.lineTo(bx - 64, h);
+          stageCtx.closePath();
+          stageCtx.fill();
+        }
+
+        const speedMult = 1 + hypeBoost * 1.4;
+        const beat = Math.floor((t * 0.0065 * speedMult)) % 2;
+
+        // Draw each dancing cat
+        const spriteScale = w < 620 ? 3 : 4;
+        const spriteW = 14 * spriteScale;
+
+        catTroupe.forEach((cat, idx) => {
+          const baseX = cat.xFrac * w - spriteW / 2;
+          const sway = Math.round(Math.sin(t * 0.005 * speedMult + cat.phase) * 5);
+          let bounce = Math.abs(Math.round(Math.sin(t * 0.01 * speedMult + cat.phase) * 8));
+          if (cat.jumpTimer > 0) {
+            bounce += Math.round(Math.sin((cat.jumpTimer / 28) * Math.PI) * 26);
+            cat.jumpTimer -= 1;
+          }
+          const y = h - 14 * spriteScale - 8 - bounce;
+          const x = baseX + sway;
+
+          // Shadow on floor
+          stageCtx.fillStyle = "rgba(0,0,0,0.28)";
+          stageCtx.fillRect(Math.round(x + 6), h - 10, spriteW - 12, 4);
+
+          // Select animated frame
+          let frameKey = beat === 0 ? "danceA" : "danceB";
+          if (cat.jumpTimer > 0 || hypeBoost > 0.6) {
+            frameKey = (idx + beat) % 2 === 0 ? "jump" : "danceB";
+          } else if (cat.mode === "sax") {
+            frameKey = "sax";
+          } else if (cat.mode === "cool" && beat === 1) {
+            frameKey = "cool";
+          }
+
+          drawPixelSprite(
+            stageCtx,
+            CAT_FRAMES[frameKey],
+            cat.palette,
+            x,
+            y,
+            spriteScale,
+            (idx + beat) % 2 === 1 && cat.mode !== "sax"
+          );
+
+          // Floating pixel notes above sax & hyped cats
+          if (cat.mode === "sax" || hypeBoost > 0.35 || (idx + beat) % 3 === 0) {
+            const noteY = y - 8 - ((Math.floor(t * 0.02 + idx * 7)) % 18);
+            stageCtx.fillStyle = RAINBOW[(idx + beat) % RAINBOW.length];
+            stageCtx.font = "bold 14px monospace";
+            stageCtx.fillText(beat === 0 ? "♪" : "♫", Math.round(x + spriteW * 0.72), Math.round(noteY));
+          }
+        });
+
+        hypeBoost = Math.max(0, hypeBoost - 0.006);
+      }
+
+      /* =========================================================
+         7. HEADER MINI CATS + CELEBRATION TOAST CAT
+         ========================================================= */
+      const headerCatCanvases = Array.from(document.querySelectorAll(".header-cat"));
+      const toastCatCanvas = document.getElementById("toast-cat");
+
+      function renderMiniCats(t) {
+        const beat = Math.floor(t * 0.0055) % 2;
+        headerCatCanvases.forEach((cv) => {
+          cv.width = 42;
+          cv.height = 42;
+          const ctx = cv.getContext("2d");
+          ctx.clearRect(0, 0, 42, 42);
+          const pal = CAT_PALETTES[cv.dataset.catPalette] || CAT_PALETTES.gold;
+          const mode = cv.dataset.catMode || "dance";
+          const frame = mode === "sax" ? "sax" : mode === "cool" ? (beat ? "cool" : "danceA") : (beat ? "danceA" : "danceB");
+          drawPixelSprite(ctx, CAT_FRAMES[frame], pal, 0, beat ? 0 : 2, 3);
+        });
+
+        // Toast cat
+        toastCatCanvas.width = 42;
+        toastCatCanvas.height = 42;
+        const tCtx = toastCatCanvas.getContext("2d");
+        tCtx.clearRect(0, 0, 42, 42);
+        drawPixelSprite(
+          tCtx,
+          beat === 0 ? CAT_FRAMES.jump : CAT_FRAMES.sax,
+          CAT_PALETTES.gold,
+          0,
+          beat === 0 ? 0 : 2,
+          3
+        );
+      }
+
+      /* =========================================================
+         8. CALM CITY SUNSET & JAZZ PANORAMA CANVAS
+         ========================================================= */
+      const panoCanvas = document.getElementById("panorama-canvas");
+      const panoCtx = panoCanvas.getContext("2d");
+      const PANO_W = 240;
+      const PANO_H = 68;
+      panoCanvas.width = PANO_W;
+      panoCanvas.height = PANO_H;
+
+      const buildings = [
+        { x: 0, w: 18, h: 28 }, { x: 19, w: 14, h: 38 }, { x: 34, w: 20, h: 22 },
+        { x: 55, w: 16, h: 42 }, { x: 72, w: 22, h: 30 }, { x: 96, w: 15, h: 24 },
+        { x: 113, w: 19, h: 35 }, { x: 134, w: 16, h: 44 }, { x: 152, w: 22, h: 26 },
+        { x: 176, w: 17, h: 37 }, { x: 195, w: 20, h: 31 }, { x: 217, w: 23, h: 40 }
+      ];
+
+      function renderPanorama(t) {
+        const isDark = htmlEl.getAttribute("data-theme") === "dark";
+        const skyBands = isDark
+          ? ["#170b3b", "#391563", "#7a1e6f", "#c93b6b", "#ff7c54", "#ffd166"]
+          : ["#5390d9", "#9381ff", "#ff758f", "#ff9f1c", "#ffbf69", "#fff1a8"];
+
+        const bandH = Math.ceil(50 / skyBands.length);
+        skyBands.forEach((col, i) => {
+          panoCtx.fillStyle = col;
+          panoCtx.fillRect(0, i * bandH, PANO_W, bandH + 1);
+          // Pixel dither line between sky bands
+          if (i < skyBands.length - 1) {
+            panoCtx.fillStyle = skyBands[i + 1];
+            for (let x = 0; x < PANO_W; x += 2) {
+              panoCtx.fillRect(x, (i + 1) * bandH - 1, 1, 1);
+            }
+          }
+        });
+
+        // Glowing Pixel Sunset Orb
+        const sunX = 104;
+        const sunY = 30 + Math.round(Math.sin(t * 0.001) * 1.5);
+        panoCtx.fillStyle = "#fff1a8";
+        panoCtx.fillRect(sunX - 9, sunY - 9, 18, 18);
+        panoCtx.fillStyle = "#ffd166";
+        panoCtx.fillRect(sunX - 11, sunY - 6, 22, 12);
+        panoCtx.fillStyle = "#ff8c42";
+        panoCtx.fillRect(sunX - 9, sunY + 4, 18, 5);
+
+        // Calm river water at bottom
+        panoCtx.fillStyle = isDark ? "#130b2e" : "#2b2d5c";
+        panoCtx.fillRect(0, 52, PANO_W, 16);
+
+        // Shimmering sunset reflection on river
+        for (let row = 0; row < 7; row++) {
+          const shift = Math.round(Math.sin(t * 0.004 + row) * 3);
+          panoCtx.fillStyle = row % 2 === 0 ? "#ffd166" : "#ff7c54";
+          panoCtx.fillRect(sunX - 9 + row + shift, 54 + row * 2, 18 - row * 2, 1);
+        }
+
+        // City Skyline Buildings + Warm Windows
+        const bColor = isDark ? "#160d30" : "#2d1e4a";
+        buildings.forEach((b, bi) => {
+          const top = 52 - b.h;
+          panoCtx.fillStyle = bColor;
+          panoCtx.fillRect(b.x, top, b.w, b.h);
+
+          // Windows
+          for (let wy = top + 4; wy < 49; wy += 5) {
+            for (let wx = b.x + 3; wx < b.x + b.w - 3; wx += 4) {
+              const lit = ((wx * 7 + wy * 13 + bi) % 5) !== 0;
+              if (lit) {
+                const twinkle = ((wx + wy + Math.floor(t * 0.002)) % 17) === 0;
+                panoCtx.fillStyle = twinkle ? "#38f2ff" : "#ffd166";
+                panoCtx.fillRect(wx, wy, 2, 2);
+              }
+            }
+          }
+        });
+
+        // Rooftop Jazz Party Club Sign + Tiny Dancing Cats on Roofs
+        const beat = Math.floor(t * 0.006) % 2;
+        panoCtx.fillStyle = beat === 0 ? "#ff477e" : "#38f2ff";
+        panoCtx.fillRect(136, 4, 12, 3); // rooftop neon sign
+        // 3 tiny rooftop cats vibing
+        [
+          { x: 58, y: 52 - 42 - 5, c: "#ff8c42" },
+          { x: 138, y: 52 - 44 - 5, c: "#38f2ff" },
+          { x: 200, y: 52 - 31 - 5, c: "#ff66b3" }
+        ].forEach((rc, i) => {
+          const hop = (beat + i) % 2 === 0 ? -1 : 0;
+          panoCtx.fillStyle = rc.c;
+          panoCtx.fillRect(rc.x, rc.y + hop, 4, 4);
+          panoCtx.fillRect(rc.x, rc.y - 1 + hop, 1, 1);
+          panoCtx.fillRect(rc.x + 3, rc.y - 1 + hop, 1, 1);
+        });
+      }
+
+      /* =========================================================
+         9. ANIMATED PIXEL PROPOSAL ICONS (16x16 EACH)
+         ========================================================= */
+      const stepIconCanvases = Array.from(document.querySelectorAll(".step-icon-canvas"));
+      stepIconCanvases.forEach((c) => { c.width = 16; c.height = 16; });
+
+      function renderStepIcons(t) {
+        const frame = Math.floor(t * 0.004) % 4;
+        stepIconCanvases.forEach((cv) => {
+          const ctx = cv.getContext("2d");
+          ctx.clearRect(0, 0, 16, 16);
+          const type = cv.dataset.icon;
+
+          if (type === "cocoa") {
+            // Animated steam
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(5 + (frame % 2), 1 + (frame % 2), 1, 3);
+            ctx.fillRect(9 - (frame % 2), 1 + ((frame + 1) % 2), 1, 3);
+            // Mug body
+            ctx.fillStyle = "#ff5c8a";
+            ctx.fillRect(3, 6, 9, 8);
+            ctx.fillStyle = "#ff99c2";
+            ctx.fillRect(4, 7, 2, 6);
+            // Handle
+            ctx.fillStyle = "#ff5c8a";
+            ctx.fillRect(12, 8, 2, 4);
+            ctx.fillRect(12, 8, 1, 1);
+            // Cocoa + Marshmallows
+            ctx.fillStyle = "#5a2d1b";
+            ctx.fillRect(4, 6, 7, 2);
+            ctx.fillStyle = "#fff8ee";
+            ctx.fillRect(5, 5 + (frame % 2 === 0 ? 0 : 1), 2, 2);
+            ctx.fillRect(8, 5 + (frame % 2 === 1 ? 0 : 1), 2, 2);
+          } else if (type === "sunset") {
+            // Sky & Sun
+            ctx.fillStyle = "#ff758f";
+            ctx.fillRect(1, 1, 14, 9);
+            ctx.fillStyle = "#ffd166";
+            const sy = 4 + (frame % 2);
+            ctx.fillRect(5, sy, 6, 5);
+            ctx.fillStyle = "#fff3b0";
+            ctx.fillRect(6, sy + 1, 4, 3);
+            // City silhouette
+            ctx.fillStyle = "#2b1647";
+            ctx.fillRect(1, 10, 14, 5);
+            ctx.fillRect(2, 7, 3, 4);
+            ctx.fillRect(6, 8, 4, 3);
+            ctx.fillRect(11, 6, 3, 5);
+            // Glowing windows
+            ctx.fillStyle = "#38f2ff";
+            ctx.fillRect(3, 9, 1, 1);
+            ctx.fillRect(12, 8, 1, 1);
+            ctx.fillStyle = "#ffd166";
+            ctx.fillRect(7, 10, 1, 1);
+          } else if (type === "jazz") {
+            // Pixel Saxophone
+            ctx.fillStyle = "#ffd166";
+            ctx.fillRect(4, 3, 2, 2);
+            ctx.fillRect(5, 5, 2, 6);
+            ctx.fillRect(6, 10, 5, 3);
+            ctx.fillRect(9, 7, 4, 4);
+            ctx.fillStyle = "#fff5cc";
+            ctx.fillRect(10, 8, 2, 2);
+            // Dancing music notes
+            const dy = frame % 2;
+            ctx.fillStyle = "#38f2ff";
+            ctx.fillRect(11, 2 + dy, 2, 1);
+            ctx.fillRect(11, 3 + dy, 1, 3);
+            ctx.fillStyle = "#ff5ca8";
+            ctx.fillRect(2, 7 - dy, 2, 1);
+            ctx.fillRect(2, 8 - dy, 1, 2);
+          } else if (type === "dinner") {
+            // Candle & cloche plate
+            const flicker = frame % 2;
+            ctx.fillStyle = "#ff9f1c";
+            ctx.fillRect(7 + flicker, 2, 1, 2);
+            ctx.fillStyle = "#ffd166";
+            ctx.fillRect(7, 3, 2, 2);
+            // Cloche dome
+            ctx.fillStyle = "#38f2ff";
+            ctx.fillRect(4, 7, 8, 4);
+            ctx.fillRect(5, 6, 6, 1);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(5, 8, 2, 2);
+            // Plate
+            ctx.fillStyle = "#e0e7ff";
+            ctx.fillRect(2, 11, 12, 2);
+            ctx.fillRect(4, 13, 8, 1);
+          } else if (type === "home") {
+            // Chimney heart/puff
+            ctx.fillStyle = "#ff5ca8";
+            ctx.fillRect(11, 1 + (frame % 2), 2, 2);
+            // Roof
+            ctx.fillStyle = "#b86bff";
+            ctx.fillRect(2, 7, 12, 2);
+            ctx.fillRect(4, 5, 8, 2);
+            ctx.fillRect(6, 3, 4, 2);
+            ctx.fillRect(11, 4, 2, 3);
+            // House walls
+            ctx.fillStyle = "#fff1e6";
+            ctx.fillRect(3, 9, 10, 6);
+            // Warm glowing window & door
+            ctx.fillStyle = frame % 2 === 0 ? "#ffd166" : "#ffbe3b";
+            ctx.fillRect(4, 10, 3, 3);
+            ctx.fillStyle = "#8338ec";
+            ctx.fillRect(9, 10, 3, 5);
+          }
+        });
+      }
+
+      /* =========================================================
+         10. PROS & CONS INTERACTION (STARTS EMPTY, COOL ANIMATIONS!)
+         ========================================================= */
+      const prosForm = document.getElementById("pros-form");
+      const prosInput = document.getElementById("pros-input");
+      const prosListEl = document.getElementById("pros-list");
+      const prosCountEl = document.getElementById("pros-count");
+      const clearProsBtn = document.getElementById("clear-pros");
+      const prosCard = document.getElementById("pros-card");
+
+      const consForm = document.getElementById("cons-form");
+      const consInput = document.getElementById("cons-input");
+      const consListEl = document.getElementById("cons-list");
+      const consCountEl = document.getElementById("cons-count");
+      const clearConsBtn = document.getElementById("clear-cons");
+      const consCard = document.getElementById("cons-card");
+
+      const auraFill = document.getElementById("aura-fill");
+      const toastEl = document.getElementById("celebration-toast");
+      const toastText = document.getElementById("toast-text");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+      }
+
+      function updateAuraMeter() {
+        const score = Math.max(15, Math.min(100, 55 + pros.length * 10 - cons.length * 5));
+        auraFill.style.width = `${score}%`;
+      }
+
+      function createEmptyBox(kind) {
+        const div = document.createElement("div");
+        div.className = "empty-state";
+        const c = document.createElement("canvas");
+        c.width = 14;
+        c.height = 14;
+        const ctx = c.getContext("2d");
+        drawPixelSprite(
+          ctx,
+          kind === "pro" ? CAT_FRAMES.danceA : CAT_FRAMES.cool,
+          kind === "pro" ? CAT_PALETTES.mint : CAT_PALETTES.berry,
+          0,
+          0,
+          1
+        );
+        const span = document.createElement("span");
+        span.textContent = kind === "pro"
+          ? "No pros yet — type one above & hit Enter!"
+          : "No cons yet — type one above & hit Enter!";
+        div.appendChild(c);
+        div.appendChild(span);
+        return div;
+      }
+
+      function renderBoard(kind) {
+        const items = kind === "pro" ? pros : cons;
+        const listEl = kind === "pro" ? prosListEl : consListEl;
+        const countEl = kind === "pro" ? prosCountEl : consCountEl;
+        const clearBtn = kind === "pro" ? clearProsBtn : clearConsBtn;
+
+        listEl.innerHTML = "";
+        countEl.textContent = `${items.length} ${items.length === 1 ? "ITEM" : "ITEMS"}`;
+        clearBtn.hidden = items.length === 0;
+
+        if (items.length === 0) {
+          listEl.appendChild(createEmptyBox(kind));
+          updateAuraMeter();
+          return;
+        }
+
+        items.forEach((text, idx) => {
+          const li = document.createElement("li");
+          li.className = "entry-item";
+
+          const left = document.createElement("div");
+          left.className = "entry-left";
+
+          const badge = document.createElement("span");
+          badge.className = "entry-badge";
+          badge.textContent = kind === "pro" ? "+" : "-";
+
+          const label = document.createElement("span");
+          label.textContent = text;
+
+          left.appendChild(badge);
+          left.appendChild(label);
+
+          const del = document.createElement("button");
+          del.className = "delete-btn";
+          del.type = "button";
+          del.title = "Remove";
+          del.textContent = "×";
+          del.addEventListener("click", (e) => {
+            const rect = del.getBoundingClientRect();
+            spawnBurst(rect.left + 12, rect.top + 12, ["#ffd166", "#ff5ca8", "#ffffff"], 14, 4);
+            li.classList.add("removing");
+            setTimeout(() => {
+              if (kind === "pro") {
+                pros.splice(idx, 1);
+                saveList(STORAGE_KEYS.pros, pros);
+                renderBoard("pro");
+              } else {
+                cons.splice(idx, 1);
+                saveList(STORAGE_KEYS.cons, cons);
+                renderBoard("con");
+              }
+            }, 240);
+          });
+
+          li.appendChild(left);
+          li.appendChild(del);
+          listEl.appendChild(li);
+        });
+
+        updateAuraMeter();
+      }
+
+      function triggerAddAnimation(kind, inputEl) {
+        const rect = inputEl.getBoundingClientRect();
+        const originX = rect.left + rect.width * 0.5;
+        const originY = rect.top + rect.height * 0.5;
+        const card = kind === "pro" ? prosCard : consCard;
+        const flashClass = kind === "pro" ? "flash-pro" : "flash-con";
+
+        card.classList.remove(flashClass);
+        void card.offsetWidth;
+        card.classList.add(flashClass);
+
+        // Make all dancing cats jump & celebrate!
+        hypeBoost = 1;
+        catTroupe.forEach((cat, i) => {
+          setTimeout(() => { cat.jumpTimer = 26; }, i * 35);
+        });
+
+        // Local burst from the input + full-screen fireworks!
+        const colors = kind === "pro"
+          ? ["#2ce8a2", "#38f2ff", "#ffd166", "#ffffff"]
+          : ["#ff477e", "#ff9f1c", "#b86bff", "#ffffff"];
+
+        spawnBurst(originX, originY, colors, 36, 7);
+        for (let i = 0; i < 6; i++) {
+          spawnNoteParticle(originX + (Math.random() - 0.5) * 90, originY - 10, colors[i % colors.length]);
+        }
+        spawnCelebrationFireworks(kind);
+
+        if (kind === "pro") {
+          playProFanfare();
+          showToast("+1 PRO ADDED! AURA INCREASED ★");
+        } else {
+          playConRiff();
+          showToast("CON NOTED! JAZZ CATS REMAIN CHILL ♫");
+        }
+      }
+
+      prosForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = prosInput.value.trim();
+        if (!val) return;
+        pros.push(val);
+        saveList(STORAGE_KEYS.pros, pros);
+        prosInput.value = "";
+        renderBoard("pro");
+        triggerAddAnimation("pro", prosInput);
+      });
+
+      consForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = consInput.value.trim();
+        if (!val) return;
+        cons.push(val);
+        saveList(STORAGE_KEYS.cons, cons);
+        consInput.value = "";
+        renderBoard("con");
+        triggerAddAnimation("con", consInput);
+      });
+
+      // Cats groove slightly faster while typing!
+      [prosInput, consInput].forEach((inp) => {
+        inp.addEventListener("input", () => {
+          hypeBoost = Math.min(0.65, hypeBoost + 0.14);
+        });
+      });
+
+      clearProsBtn.addEventListener("click", () => {
+        pros = [];
+        saveList(STORAGE_KEYS.pros, pros);
+        renderBoard("pro");
+      });
+
+      clearConsBtn.addEventListener("click", () => {
+        cons = [];
+        saveList(STORAGE_KEYS.cons, cons);
+        renderBoard("con");
+      });
+
+      /* =========================================================
+         11. BUTTONS & PROPOSAL STEP INTERACTIVITY
+         ========================================================= */
+      themeBtn.addEventListener("click", (e) => {
+        const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        const rect = themeBtn.getBoundingClientRect();
+        spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, RAINBOW, 26, 6);
+        playCatMeow(next === "light" ? 1.25 : 0.8);
+      });
+
+      document.getElementById("party-btn").addEventListener("click", () => {
+        hypeBoost = 1;
+        catTroupe.forEach((cat, i) => {
+          setTimeout(() => { cat.jumpTimer = 30; }, i * 40);
+        });
+        spawnCelebrationFireworks("party");
+        playProFanfare();
+        showToast("MAXIMUM JAZZ CAT PARTY ACTIVATED! ♫★");
+      });
+
+      document.querySelectorAll(".plan-step").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          card.classList.remove("active-vibe");
+          void card.offsetWidth;
+          card.classList.add("active-vibe");
+          const rect = card.getBoundingClientRect();
+          spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, RAINBOW, 22, 5.5);
+          spawnNoteParticle(rect.left + rect.width / 2, rect.top + 10, "#ffd166");
+          hypeBoost = Math.min(1, hypeBoost + 0.4);
+          playCatMeow(0.9 + Number(card.dataset.step) * 0.1);
+        });
+      });
+
+      /* =========================================================
+         12. INITIALIZE & MAIN ANIMATION LOOP
+         ========================================================= */
+      renderBoard("pro");
+      renderBoard("con");
+
+      function loop(t) {
+        renderBackground(t);
+        renderCatStage(t);
+        renderMiniCats(t);
+        renderPanorama(t);
+        renderStepIcons(t);
+        tickParticles();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
